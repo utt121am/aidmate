@@ -1,0 +1,175 @@
+# ==============================================================================
+# AidMate Monorepo .gitignore
+# Stack: Flutter (Android / iOS / Web / Windows) + Spring Boot (Maven / Java)
+#        + Docker / MySQL / Nginx / Monitoring
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Environment & Secrets
+# ------------------------------------------------------------------------------
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+
+# Keystores, signing & cloud credentials (never commit)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+key.properties
+**/android/key.properties
+**/google-services.json
+**/GoogleService-Info.plist
+**/service-account*.json
+**/firebase_options.dart
+
+# ------------------------------------------------------------------------------
+# IDE, Editors & OS Files
+# ------------------------------------------------------------------------------
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+.Trash-*
+
+# Temporary & backup files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.log
+*.pid
+*.seed
+.cache/
+
+# ------------------------------------------------------------------------------
+# Flutter / Dart (apps/mobile)
+# ------------------------------------------------------------------------------
+**/.dart_tool/
+**/.packages
+**/.pub-cache/
+**/.pub/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/coverage/
+**/doc/api/
+**/generated_plugin_registrant.dart
+**/GeneratedPluginRegistrant.*
+*.freezed.dart.tmp
+app.*.symbols
+app.*.map.json
+
+# Build outputs & installers
+*.apk
+*.aab
+*.ap_
+*.ipa
+*.dSYM/
+*.dSYM.zip
+
+# ------------------------------------------------------------------------------
+# Android (matches both android/ and nested paths)
+# ------------------------------------------------------------------------------
+**/android/.gradle/
+**/android/.kotlin/
+**/android/.cxx/
+**/android/captures/
+**/android/local.properties
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/gradle-app.setting
+**/android/**/GeneratedPluginRegistrant.java
+
+# ------------------------------------------------------------------------------
+# iOS / macOS (covers both ios/ and ios/ios/ layouts)
+# ------------------------------------------------------------------------------
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/Flutter/App.framework
+**/ios/Flutter/last_build_id
+**/macos/Flutter/ephemeral/
+**/DerivedData/
+**/xcuserdata/
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+!default.mode1v3
+!default.mode2v3
+!default.perspectivev3
+!default.pbxuser
+*.hmap
+*.xccheckout
+*.moved-aside
+*.xcscmblueprint
+
+# ------------------------------------------------------------------------------
+# Windows / Linux Desktop
+# ------------------------------------------------------------------------------
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+*.exe
+*.dll
+*.pdb
+
+# ------------------------------------------------------------------------------
+# Java / Spring Boot / Maven (backend/aidmate-api)
+# ------------------------------------------------------------------------------
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*.log
+replay_pid*.log
+
+# ------------------------------------------------------------------------------
+# Docker, Database & Infrastructure Local Data
+# ------------------------------------------------------------------------------
+infrastructure/mysql/data/
+infrastructure/monitoring/data/
+infrastructure/nginx/logs/
+infrastructure/nginx/certs/*.crt
+infrastructure/nginx/certs/*.key
+infrastructure/nginx/certs/*.pem
+*.sql.bak
+*.dump
+docker-compose.override.yml
