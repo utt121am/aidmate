@@ -15,6 +15,7 @@ import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/widgets/category_artwork.dart';
+import '../../../core/widgets/transport_sheets.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../first_aid/presentation/emergency_category_style.dart';
 
@@ -94,6 +95,22 @@ class EmergencyScreen extends ConsumerWidget {
               subtitle: 'Opens your phone dialer with 112. You place the call.',
               onTap: () => _confirmCall(context),
             ).animate(delay: 60.ms).fadeIn(duration: 260.ms).slideX(begin: 0.05, end: 0, curve: Curves.easeOutCubic),
+            const SizedBox(height: 12),
+            _ActionTile(
+              icon: Icons.airport_shuttle_rounded,
+              color: const Color(0xFFBE123C),
+              title: 'Call ambulance (108 / 102)',
+              subtitle: 'Open dialer for emergency or maternal ambulance.',
+              onTap: () => showCallAmbulanceSheet(context),
+            ).animate(delay: 90.ms).fadeIn(duration: 260.ms).slideX(begin: 0.05, end: 0, curve: Curves.easeOutCubic),
+            const SizedBox(height: 12),
+            _ActionTile(
+              icon: Icons.local_taxi_rounded,
+              color: const Color(0xFFD97706),
+              title: 'Book Uber / Rapido',
+              subtitle: 'For non-critical hospital visits only. Call 108/112 if urgent.',
+              onTap: () => showBookRideSheet(context, ref),
+            ).animate(delay: 120.ms).fadeIn(duration: 260.ms).slideX(begin: 0.05, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.medical_services_outlined,

@@ -20,6 +20,7 @@ import '../../../core/widgets/app_cards.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_refresh.dart';
 import '../../../core/widgets/category_artwork.dart';
+import '../../../core/widgets/transport_sheets.dart';
 import '../../../shared/providers/app_providers.dart';
 import '../../first_aid/presentation/emergency_category_style.dart';
 
@@ -364,6 +365,28 @@ class HomeScreen extends ConsumerWidget {
                       onTap: () => _confirmCallNumber(context, number: AppConstants.emergencyNumber, label: 'Emergency 112 (India)'),
                     ),
                     _QuickAction(
+                      icon: Icons.airport_shuttle_rounded,
+                      label: 'Ambulance',
+                      subtitle: '108 / 102 India',
+                      badge: '108',
+                      color: const Color(0xFFFFF1F2),
+                      iconColor: const Color(0xFFBE123C),
+                      borderColor: const Color(0xFFFDA4AF),
+                      index: 1,
+                      onTap: () => showCallAmbulanceSheet(context),
+                    ),
+                    _QuickAction(
+                      icon: Icons.local_taxi_rounded,
+                      label: 'Uber / Rapido',
+                      subtitle: 'Ride to hospital',
+                      badge: 'Ride',
+                      color: const Color(0xFFFFFBEB),
+                      iconColor: const Color(0xFFB45309),
+                      borderColor: const Color(0xFFFDE68A),
+                      index: 2,
+                      onTap: () => showBookRideSheet(context, ref),
+                    ),
+                    _QuickAction(
                       icon: Icons.phone_in_talk_rounded,
                       label: 'Helplines',
                       subtitle: 'India numbers',
@@ -371,7 +394,7 @@ class HomeScreen extends ConsumerWidget {
                       color: const Color(0xFFFFF7ED),
                       iconColor: const Color(0xFFEA580C),
                       borderColor: const Color(0xFFFED7AA),
-                      index: 1,
+                      index: 3,
                       onTap: () => _showHelplinesSheet(context),
                     ),
                     _QuickAction(
@@ -382,7 +405,7 @@ class HomeScreen extends ConsumerWidget {
                       color: const Color(0xFFECFEFF),
                       iconColor: const Color(0xFF0891B2),
                       borderColor: const Color(0xFFA5F3FC),
-                      index: 2,
+                      index: 4,
                       onTap: () => _copyLocation(context, ref),
                     ),
                     _QuickAction(
@@ -393,7 +416,7 @@ class HomeScreen extends ConsumerWidget {
                       color: AppColors.primarySoft,
                       iconColor: AppColors.primary,
                       borderColor: const Color(0xFFBCE3CF),
-                      index: 3,
+                      index: 5,
                       onTap: () => context.go(Routes.firstAid),
                     ),
                     _QuickAction(
@@ -404,7 +427,7 @@ class HomeScreen extends ConsumerWidget {
                       color: const Color(0xFFEFF6FF),
                       iconColor: const Color(0xFF2563EB),
                       borderColor: const Color(0xFFBFDBFE),
-                      index: 4,
+                      index: 6,
                       onTap: () => context.push(Routes.hospitals),
                     ),
                     _QuickAction(
@@ -415,8 +438,30 @@ class HomeScreen extends ConsumerWidget {
                       color: const Color(0xFFF0FDFA),
                       iconColor: const Color(0xFF0F766E),
                       borderColor: const Color(0xFF99F6E4),
-                      index: 5,
+                      index: 7,
                       onTap: () => context.push(Routes.labs),
+                    ),
+                    _QuickAction(
+                      icon: Icons.local_pharmacy_rounded,
+                      label: 'Order meds',
+                      subtitle: '1mg, PharmEasy',
+                      badge: 'Shop',
+                      color: const Color(0xFFECFDF5),
+                      iconColor: const Color(0xFF059669),
+                      borderColor: const Color(0xFFA7F3D0),
+                      index: 8,
+                      onTap: () => showOrderMedicinesSheet(context, ref),
+                    ),
+                    _QuickAction(
+                      icon: Icons.event_available_rounded,
+                      label: 'Book doctor',
+                      subtitle: 'Practo, Apollo',
+                      badge: 'Care',
+                      color: const Color(0xFFEEF2FF),
+                      iconColor: const Color(0xFF4F46E5),
+                      borderColor: const Color(0xFFC7D2FE),
+                      index: 9,
+                      onTap: () => showBookDoctorSheet(context, ref),
                     ),
                     _QuickAction(
                       icon: Icons.auto_awesome_rounded,
@@ -426,7 +471,7 @@ class HomeScreen extends ConsumerWidget {
                       color: const Color(0xFFF5F3FF),
                       iconColor: const Color(0xFF7C3AED),
                       borderColor: const Color(0xFFDDD6FE),
-                      index: 6,
+                      index: 10,
                       onTap: () => context.go(Routes.assistant),
                     ),
                   ],

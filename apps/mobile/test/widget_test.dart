@@ -777,6 +777,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap Call 112 quick action -> opens dialer confirmation sheet.
+    await tester.tap(find.byTooltip('Dismiss demo notice'));
+    await tester.pumpAndSettle();
     final call112 = find.text('Call 112');
     await tester.scrollUntilVisible(call112, 180, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
@@ -785,19 +787,175 @@ void main() {
 
     expect(find.text('Open phone dialer'), findsOneWidget);
     expect(find.text('Call 112 now'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    Navigator.of(tester.element(find.text('Open phone dialer'))).pop();
     await tester.pumpAndSettle();
 
-    // Tap Helplines quick action -> opens India Emergency Helplines sheet.
+    // Drag directly on the Quick actions row (starting on Ambulance) to reveal Helplines.
     final helplines = find.text('Helplines');
+    await tester.drag(find.text('Ambulance'), const Offset(-360, 0));
+    await tester.pumpAndSettle();
+    if (helplines.evaluate().isEmpty) {
+      await tester.drag(find.text('Uber / Rapido'), const Offset(-260, 0));
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(helplines);
+    await tester.pumpAndSettle();
     await tester.tap(helplines);
     await tester.pumpAndSettle();
 
     expect(find.text('India Emergency Helplines'), findsOneWidget);
-    expect(find.text('Ambulance'), findsOneWidget);
-    expect(find.text('108'), findsOneWidget);
+    expect(find.text('Ambulance'), findsWidgets);
+    expect(find.text('108'), findsWidgets);
     expect(find.text('Police'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ambulance and Uber/Rapido quick actions open transport sheets without overflow', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await buildTestApp(prefsValues: {
+      StorageKeys.onboardingSeen: true,
+      StorageKeys.demoSession: true,
+      StorageKeys.demoUserName: 'Demo User',
+    });
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+      child: app,
+    ));
+    await tester.pumpAndSettle();
+
+    // Tap Ambulance quick action on Home.
+    final ambulanceCard = find.text('Ambulance');
+    await tester.scrollUntilVisible(ambulanceCard, 180, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(ambulanceCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Call an ambulance'), findsOneWidget);
+    expect(find.text('Emergency Ambulance'), findsOneWidget);
+    expect(find.text('Maternal & Child Ambulance'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Call an ambulance'))).pop();
+    await tester.pumpAndSettle();
+
+    // Tap Uber / Rapido quick action on Home.
+    final rideCard = find.text('Uber / Rapido');
+    final hScroll = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+    ).last;
+    await tester.scrollUntilVisible(rideCard, 120, scrollable: hScroll);
+    await tester.pumpAndSettle();
+    await tester.tap(rideCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Book a ride (Uber / Rapido)'), findsOneWidget);
+    expect(find.text('Open Uber'), findsOneWidget);
+    expect(find.text('Open Rapido'), findsOneWidget);
+    expect(find.text('Call 108'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('order meds quick action opens pharmacy apps sheet without overflow', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await buildTestApp(prefsValues: {
+      StorageKeys.onboardingSeen: true,
+      StorageKeys.demoSession: true,
+      StorageKeys.demoUserName: 'Demo User',
+    });
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+      child: app,
+    ));
+    await tester.pumpAndSettle();
+
+    final ambulanceCard = find.text('Ambulance');
+    await tester.scrollUntilVisible(ambulanceCard, 180, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+
+    final orderMeds = find.text('Order meds');
+    final rowY = tester.getCenter(ambulanceCard).dy;
+    for (var i = 0; i < 6 && orderMeds.evaluate().isEmpty; i++) {
+      await tester.dragFrom(Offset(310, rowY), const Offset(-260, 0));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(orderMeds);
+    await tester.pumpAndSettle();
+    await tester.tap(orderMeds);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order medicines & health items'), findsOneWidget);
+    expect(find.text('Tata 1mg'), findsOneWidget);
+    expect(find.text('PharmEasy'), findsOneWidget);
+
+    final apollo = find.text('Apollo 24|7');
+    final sheetScroll = find.ancestor(of: find.text('Tata 1mg'), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(apollo, 180, scrollable: sheetScroll);
+    expect(apollo, findsOneWidget);
+
+    final nearestPharmacy = find.text('Nearest pharmacy');
+    await tester.scrollUntilVisible(nearestPharmacy, 240, scrollable: sheetScroll);
+    expect(nearestPharmacy, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('book doctor quick action opens appointment sheet with specialties without overflow', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await buildTestApp(prefsValues: {
+      StorageKeys.onboardingSeen: true,
+      StorageKeys.demoSession: true,
+      StorageKeys.demoUserName: 'Demo User',
+    });
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+      child: app,
+    ));
+    await tester.pumpAndSettle();
+
+    final ambulanceCard = find.text('Ambulance');
+    await tester.scrollUntilVisible(ambulanceCard, 180, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+
+    final bookDoctor = find.text('Book doctor');
+    final rowY = tester.getCenter(ambulanceCard).dy;
+    for (var i = 0; i < 8 && bookDoctor.evaluate().isEmpty; i++) {
+      await tester.dragFrom(Offset(310, rowY), const Offset(-260, 0));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(bookDoctor);
+    await tester.pumpAndSettle();
+    await tester.tap(bookDoctor);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Book doctor appointment'), findsOneWidget);
+    expect(find.text('Choose specialty'), findsOneWidget);
+
+    final cardioChip = find.widgetWithText(ChoiceChip, 'Cardiologist');
+    final sheetScroll = find.ancestor(of: find.text('Choose specialty'), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(cardioChip, 160, scrollable: sheetScroll);
+    await tester.tap(cardioChip);
+    await tester.pumpAndSettle();
+
+    final practo = find.text('Practo');
+    await tester.scrollUntilVisible(practo, 220, scrollable: sheetScroll);
+    expect(practo, findsOneWidget);
+
+    final esanjeevani = find.text('eSanjeevani (Govt.)');
+    await tester.scrollUntilVisible(esanjeevani, 220, scrollable: sheetScroll);
+    expect(esanjeevani, findsOneWidget);
+
+    final nearestClinic = find.text('Nearest clinic');
+    await tester.scrollUntilVisible(nearestClinic, 240, scrollable: sheetScroll);
+    expect(nearestClinic, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
